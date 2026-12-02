@@ -10,8 +10,22 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   const data = await response.json() as T & { error?: string }; if (!response.ok) throw new Error(data.error || 'Permintaan gagal.'); return data;
 }
 export function OperationalWorkspace() {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(720);
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      if (event.origin === window.location.origin &&
+          event.source === frame.current?.contentWindow &&
+          event.data?.type === 'bpbd-k3-height' &&
+          Number.isFinite(event.data.height)) {
+        setHeight(Math.min(20000, Math.max(360, Math.ceil(event.data.height))));
+      }
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
   return <><PageHead title="Operasional Bidang" subtitle="Pencatatan, impor, revisi, dokumentasi, dan analisis kegiatan bidang."/>
-    <iframe title="Ruang kerja operasional BPBD" src="/api/operasional/assets/index.html?embed=1" style={{ width: '100%', minHeight: 360, height: 'calc(100dvh - 210px)', border: '1px solid #dce3ea', borderRadius: 12, background: '#fff' }}/></>;
+    <iframe ref={frame} title="Ruang kerja operasional BPBD" src="/api/operasional/assets/index.html?embed=1" style={{ width: '100%', minHeight: 360, height, border: '1px solid #dce3ea', borderRadius: 12, background: '#fff', display: 'block' }}/></>;
 }
 export function ResearchAdminDashboard() {
   const { store, navigate } = useApp();
