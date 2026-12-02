@@ -31,14 +31,14 @@ body.embedded{
 }
 #form-dialog{
   width:min(1000px,calc(100% - 28px));
-  max-height:90vh;
+  max-height:min(90vh,720px);
   overflow:hidden;
 }
 #form-dialog #record-form{
   display:flex;
   flex-direction:column;
   min-height:0;
-  max-height:90vh;
+  max-height:min(90vh,720px);
 }
 #form-dialog .dialog-head,
 #form-dialog .dialog-actions{
