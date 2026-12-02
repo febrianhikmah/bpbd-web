@@ -112,7 +112,25 @@ async function saveImport(){const btn=$('#save-import');btn.disabled=true;try{co
 async function exportRows(format){try{const ids=filtered().map(r=>r.id);if(!ids.length){toast('Tidak ada catatan untuk diekspor.');return;}const res=await api('/export/'+tab,jsonOptions('POST',{format,ids}));const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=tab+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){error(err.message);}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))b.closest('dialog').close();if(b.dataset.unit)selectUnit(b.dataset.unit);if(b.dataset.tab){tab=b.dataset.tab;query='';page=0;render();}if(b.dataset.detail)showDetail(b.dataset.module,b.dataset.detail);if(b.dataset.new)openForm(b.dataset.new);if(b.dataset.export)exportRows(b.dataset.export);});
 $('.brand').onclick=e=>{e.preventDefault();selectUnit('HOME');};$('#menu-toggle').onclick=()=>$('#sidebar').classList.toggle('open');$('#refresh').onclick=load;$('#print').onclick=()=>window.print();$('#today').textContent=new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'});load();
-if(new URLSearchParams(location.search).get('embed')==='1'){document.body.classList.add('embedded');const back=document.createElement('button');back.className='btn embedded-back';back.textContent='← Ringkasan pencatatan';back.onclick=()=>selectUnit('HOME');document.querySelector('main').prepend(back);}
+if(new URLSearchParams(location.search).get('embed')==='1'){
+ document.body.classList.add('embedded');
+ const main=document.querySelector('main');
+ const back=document.createElement('button');
+ back.className='btn embedded-back';
+ back.textContent='← Ringkasan pencatatan';
+ back.onclick=()=>selectUnit('HOME');
+ main.prepend(back);
+ const reportHeight=()=>{
+  const height=Math.ceil(document.documentElement.scrollHeight);
+  parent.postMessage({type:'bpbd-k3-height',height},location.origin);
+ };
+ const observer=new ResizeObserver(reportHeight);
+ observer.observe(main);
+ const mutations=new MutationObserver(reportHeight);
+ mutations.observe(main,{childList:true,subtree:true,attributes:true});
+ window.addEventListener('load',reportHeight);
+ reportHeight();
+}
 function applyPermissions(){
   $$('#unit-nav button[data-unit]').forEach(b=>{b.hidden=b.dataset.unit!=='HOME'&&!visibleModules(b.dataset.unit).length;});
   if(!mod(tab)?.writable){$('#import-open')?.remove();$('#add-open')?.remove();}

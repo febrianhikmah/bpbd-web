@@ -11,3 +11,42 @@ body{font:14px/1.65 'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialias
 
 /* Keep form actions reachable inside the embedded workspace. */
 dialog[open]{display:flex;flex-direction:column;overflow:hidden}#record-form{display:flex;flex-direction:column;max-height:inherit;min-height:0}.dialog-head,.dialog-actions{flex-shrink:0}.dialog-body{overflow:auto;min-height:0}.dialog-actions{position:static}#import-result .panel{max-width:100%;overflow:auto}
+
+
+/* Unified embedded page scrolling and a single scrollable add-record modal. */
+body.embedded{
+  height:auto;
+  min-height:100vh;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+.embedded .shell,
+.embedded main,
+.embedded #home,
+.embedded #work,
+.embedded #module-content{
+  height:auto;
+  min-height:0;
+  overflow:visible;
+}
+#form-dialog{
+  width:min(1000px,calc(100% - 28px));
+  max-height:min(90vh,720px);
+  overflow:hidden;
+}
+#form-dialog #record-form{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:min(90vh,720px);
+}
+#form-dialog .dialog-head,
+#form-dialog .dialog-actions{
+  flex:0 0 auto;
+}
+#form-dialog .dialog-body{
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
